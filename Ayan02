@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Hybrid Radiative Cooling Calculator</title>
+
+    <style>
+      body {
+        background: #f4f6f8;
+        font-family: "Segoe UI", Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        color: #2c3e50;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: auto;
+      }
+
+      h1 {
+        text-align: center;
+        color: #1f3c88;
+        margin-bottom: 25px;
+      }
+
+      h2 {
+        margin-bottom: 12px;
+      }
+
+      .card {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .input-card {
+        border-left: 6px solid #3498db;
+      }
+      .energy-card {
+        border-left: 6px solid #2ecc71;
+      }
+      .env-card {
+        border-left: 6px solid #e67e22;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      label {
+        font-weight: 600;
+      }
+
+      input {
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        width: 100%;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: #3498db;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      td {
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+      }
+
+      td:last-child {
+        text-align: right;
+        font-weight: 600;
+      }
+
+      .note {
+        font-size: 0.95rem;
+        color: #555;
+        margin-bottom: 10px;
+      }
+
+      .highlight {
+        font-weight: bold;
+        color: #1f3c88;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>Hybrid Radiative Cooling System – Assessment Calculator</h1>
+
+      <!-- INPUTS -->
+      <div class="card input-card">
+        <h2>Input Parameters</h2>
+        <div class="grid">
+          <label>AC Power (kW)</label>
+          <input type="number" step="any" id="acPower" value="5.5" />
+
+          <label>RSC Power (kW)</label>
+          <input type="number" step="any" id="rscPower" value="2.3" />
+
+          <label>Operating Hours per Day</label>
+          <input type="number" step="any" id="hours" value="10.5" />
+
+          <label>Electricity Tariff (₹/kWh)</label>
+          <input type="number" step="any" id="tariff" value="8.25" />
+
+          <label>AC Capital Cost (₹)</label>
+          <input type="number" step="any" id="acCost" value="500000" />
+
+          <label>RSC Capital Cost (₹)</label>
+          <input type="number" step="any" id="rscCost" value="650000" />
+        </div>
+      </div>
+
+      <!-- ENERGY + ECONOMIC -->
+      <div class="card energy-card">
+        <h2>Energy & Economic Assessment</h2>
+        <table>
+          <tbody>
+            <tr>
+              <td>AC Energy (kWh/month)</td>
+              <td id="E_AC">–</td>
+            </tr>
+            <tr>
+              <td>RSC Energy (kWh/month)</td>
+              <td id="E_RSC">–</td>
+            </tr>
+            <tr>
+              <td class="highlight">Electricity Saved (kWh/month)</td>
+              <td class="highlight" id="E_saved">–</td>
+            </tr>
+            <tr>
+              <td>AC Electricity Cost (₹/month)</td>
+              <td id="costAC">–</td>
+            </tr>
+            <tr>
+              <td>RSC Electricity Cost (₹/month)</td>
+              <td id="costRSC">–</td>
+            </tr>
+            <tr>
+              <td class="highlight">Monthly Savings (₹)</td>
+              <td class="highlight" id="monthlySavings">–</td>
+            </tr>
+            <tr>
+              <td class="highlight">Simple Payback Period (years)</td>
+              <td class="highlight" id="payback">–</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ENVIRONMENTAL -->
+      <div class="card env-card">
+        <h2>Environmental Assessment</h2>
+        <p class="note">
+          Grid Emission Factor (CEA India): <b>0.710 kgCO₂/kWh</b>
+        </p>
+        <table>
+          <tbody>
+            <tr>
+              <td>CO₂ Avoided (kg/month)</td>
+              <td id="CO2_month">–</td>
+            </tr>
+            <tr>
+              <td>CO₂ Avoided (kg/year)</td>
+              <td id="CO2_year">–</td>
+            </tr>
+            <tr>
+              <td class="highlight">CO₂ Avoided (tonnes/year)</td>
+              <td class="highlight" id="CO2_tonnes">–</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      function calculate() {
+        const acPower =
+          parseFloat(document.getElementById("acPower").value) || 0;
+        const rscPower =
+          parseFloat(document.getElementById("rscPower").value) || 0;
+        const hours = parseFloat(document.getElementById("hours").value) || 0;
+        const tariff = parseFloat(document.getElementById("tariff").value) || 0;
+        const acCost = parseFloat(document.getElementById("acCost").value) || 0;
+        const rscCost =
+          parseFloat(document.getElementById("rscCost").value) || 0;
+
+        const days = 30;
+        const EFgrid = 0.71;
+
+        const E_AC = acPower * hours * days;
+        const E_RSC = rscPower * hours * days;
+        const E_saved = E_AC - E_RSC;
+
+        const costAC = E_AC * tariff;
+        const costRSC = E_RSC * tariff;
+        const monthlySavings = costAC - costRSC;
+
+        const extraInvestment = rscCost - acCost;
+        const payback =
+          monthlySavings > 0
+            ? (extraInvestment / (monthlySavings * 12)).toFixed(2)
+            : "—";
+
+        const CO2_month = E_saved * EFgrid;
+        const CO2_year = CO2_month * 12;
+
+        document.getElementById("E_AC").innerText = E_AC.toFixed(2);
+        document.getElementById("E_RSC").innerText = E_RSC.toFixed(2);
+        document.getElementById("E_saved").innerText = E_saved.toFixed(2);
+        document.getElementById("costAC").innerText = costAC.toFixed(0);
+        document.getElementById("costRSC").innerText = costRSC.toFixed(0);
+        document.getElementById("monthlySavings").innerText =
+          monthlySavings.toFixed(0);
+        document.getElementById("payback").innerText = payback;
+
+        document.getElementById("CO2_month").innerText = CO2_month.toFixed(2);
+        document.getElementById("CO2_year").innerText = CO2_year.toFixed(2);
+        document.getElementById("CO2_tonnes").innerText = (
+          CO2_year / 1000
+        ).toFixed(2);
+      }
+
+      document
+        .querySelectorAll("input")
+        .forEach((input) => input.addEventListener("input", calculate));
+
+      calculate();
+    </script>
+  </body>
+</html>
